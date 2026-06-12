@@ -357,10 +357,10 @@ export default function Payment() {
                           <div>
                             <span className="text-[10px] text-sage-400 uppercase tracking-wider block">Số thẻ test</span>
                             <div className="flex items-center space-x-2">
-                              <span className="font-semibold font-mono text-sage-950">970419852613143212</span>
+                              <span className="font-semibold font-mono text-sage-950">9704198526191432198</span>
                               <button 
                                 type="button"
-                                onClick={() => handleCopy("970419852613143212", "card")}
+                                onClick={() => handleCopy("9704198526191432198", "card")}
                                 className="text-sage-400 hover:text-primary-800 p-0.5"
                                 title="Copy số thẻ"
                               >

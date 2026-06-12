@@ -387,7 +387,15 @@ class InvoiceServiceImplTest {
             signedParams.remove("vnp_SecureHash");
             signedParams.remove("vnp_SecureHashType");
             String data = signedParams.entrySet().stream()
-                    .map(entry -> entry.getKey() + "=" + entry.getValue())
+                    .map(entry -> {
+                        try {
+                            String k = java.net.URLEncoder.encode(entry.getKey(), "UTF-8");
+                            String v = java.net.URLEncoder.encode(entry.getValue() == null ? "" : entry.getValue(), "UTF-8");
+                            return k + "=" + v;
+                        } catch (Exception e) {
+                            return "";
+                        }
+                    })
                     .reduce((left, right) -> left + "&" + right)
                     .orElse("");
             Mac mac = Mac.getInstance("HmacSHA512");

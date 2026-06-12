@@ -127,7 +127,16 @@ public class InvoiceServiceImpl implements InvoiceService {
 
         String query = buildQuery(params);
         String hashData = buildHashData(params);
-        String secureHash = hmacSha512(vnPayProperties.getHashSecret(), hashData);
+        String secretKey = vnPayProperties.getHashSecret();
+        String secureHash = hmacSha512(secretKey, hashData);
+
+        System.out.println("=== VNPAY URL GENERATION DEBUG ===");
+        System.out.println("Pay URL: " + vnPayProperties.getPayUrl());
+        System.out.println("TMN Code: " + vnPayProperties.getTmnCode());
+        System.out.println("Hash Secret: " + secretKey);
+        System.out.println("Hash Data: " + hashData);
+        System.out.println("Secure Hash: " + secureHash);
+        System.out.println("==================================");
 
         VNPayPaymentDTO dto = new VNPayPaymentDTO();
         dto.setOrderId(orderId);
@@ -449,14 +458,14 @@ public class InvoiceServiceImpl implements InvoiceService {
     private String buildHashData(Map<String, String> params) {
         return params.entrySet().stream()
                 .sorted(Map.Entry.comparingByKey())
-                .map(entry -> entry.getKey() + "=" + (entry.getValue() == null ? "" : entry.getValue()))
+                .map(entry -> encode(entry.getKey()) + "=" + encode(entry.getValue()))
                 .reduce((left, right) -> left + "&" + right)
                 .orElse("");
     }
 
     private String encode(String value) {
         if (value == null) return "";
-        return URLEncoder.encode(value, StandardCharsets.UTF_8).replace("+", "%20");
+        return URLEncoder.encode(value, StandardCharsets.UTF_8);
     }
 
     private String hmacSha512(String key, String data) {
