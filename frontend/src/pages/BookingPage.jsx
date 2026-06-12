@@ -228,9 +228,7 @@ export default function BookingPage() {
     setIsConfirming(true);
     setTimeout(() => {
       setIsConfirming(false);
-      setBookingStatus("PENDING_PAYMENT");
-      setPaymentStatus("PENDING");
-      setStep(4);
+      navigate("/payment?invoiceId=1");
     }, 1800);
   };
 
