@@ -16,8 +16,12 @@ import {
   Info,
   ChevronRight,
   Loader2,
+  QrCode,
+  Building,
+  CreditCard
 } from "lucide-react";
 import { colors, radius, shadows } from "../styles/designSystem";
+import { paymentApi } from "../api";
 
 // Mock data list for Villas (matching room items from mockData.js or rooms page)
 const villasList = [
@@ -136,6 +140,8 @@ export default function BookingPage() {
   // Loading States
   const [isConfirming, setIsConfirming] = useState(false);
   const [isVerifyingPayment, setIsVerifyingPayment] = useState(false);
+  const [paymentMethod, setPaymentMethod] = useState("vnpay"); // 'vnpay', 'bank'
+  const [isProcessing, setIsProcessing] = useState(false);
 
   // Calculates nights between check-in and check-out
   const [nightsCount, setNightsCount] = useState(1);
@@ -226,6 +232,25 @@ export default function BookingPage() {
       setPaymentStatus("PENDING");
       setStep(4);
     }, 1800);
+  };
+
+  // Handle VNPay Payment redirect
+  const handleVNPayPayment = () => {
+    setIsProcessing(true);
+    // Request payment URL for standard Invoice #1
+    paymentApi.getPaymentUrl(1)
+      .then((data) => {
+        setIsProcessing(false);
+        if (data && data.paymentUrl) {
+          window.location.href = data.paymentUrl;
+        } else {
+          alert("Gặp lỗi khi tạo link thanh toán VNPay. Không tìm thấy URL.");
+        }
+      })
+      .catch((err) => {
+        setIsProcessing(false);
+        alert(err.message || "Gặp lỗi khi tạo link thanh toán VNPay. Vui lòng thử lại.");
+      });
   };
 
   // Verify deposit payment QR code
@@ -1052,7 +1077,7 @@ export default function BookingPage() {
                           </div>
                         </div>
 
-                        <div className="bg-yellow-50 border border-yellow-200 p-3.5 text-xs text-yellow-850 leading-relaxed font-light">
+                        <div className="bg-yellow-50 border border-yellow-250 p-3.5 text-xs text-yellow-850 leading-relaxed font-light">
                           <strong>Mã OTP giả lập:</strong> Dùng mã <code>123456</code> để hoàn tất giao dịch trên trang thanh toán thử nghiệm NCB của VNPay.
                         </div>
                       </div>
@@ -1206,9 +1231,7 @@ export default function BookingPage() {
                   )}
                 </div>
               )}
-            </div>
-
-            {/* Right 4 Columns: Dynamic Booking Bill Summary Stick Widget */}
+            </div>{/* Right 4 Columns: Dynamic Booking Bill Summary Stick Widget */}
             <div className="lg:col-span-4 space-y-6">
               <div className={`bg-white border border-primary-100 p-6 shadow-xs text-left sticky top-28 ${radius.card}`}>
                 <h3 className="font-serif text-lg font-bold text-sage-950 border-b border-primary-100 pb-3 mb-4">
